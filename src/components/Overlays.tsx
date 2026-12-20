@@ -7,6 +7,11 @@ import { COUNTRIES, formatMoney, getCountryByCode } from '../data/countries';
 import { ATELIER_EASE } from './MotionPrimitives';
 import { OrderReceipt } from '../types';
 
+const POPULAR_QUERIES = {
+  en: ['HORSEHIDE', 'PLOMB', '540G', 'BOOT', 'WAXED'],
+  ru: ['КОЖА', 'PLOMB', '540G', 'БОТИНКИ', 'ЛЁН'],
+};
+
 export const Overlays: React.FC = () => {
   const {
     lang,
@@ -21,6 +26,7 @@ export const Overlays: React.FC = () => {
   } = useStore();
 
   const [query, setQuery] = useState('');
+  const [countryFilter, setCountryFilter] = useState('');
   const [trackCode, setTrackCode] = useState('');
   const [trackedOrder, setTrackedOrder] = useState<OrderReceipt | null>(null);
   const [trackError, setTrackError] = useState(false);
@@ -36,9 +42,22 @@ export const Overlays: React.FC = () => {
         p.material.en.toLowerCase().includes(q) ||
         p.material.ru.toLowerCase().includes(q) ||
         p.colorName.en.toLowerCase().includes(q) ||
-        p.colorName.ru.toLowerCase().includes(q)
+        p.colorName.ru.toLowerCase().includes(q) ||
+        p.line.toLowerCase().includes(q)
     );
   }, [query]);
+
+  const filteredCountries = useMemo(() => {
+    const q = countryFilter.trim().toLowerCase();
+    if (!q) return COUNTRIES;
+    return COUNTRIES.filter(
+      (c) =>
+        c.name.en.toLowerCase().includes(q) ||
+        c.name.ru.toLowerCase().includes(q) ||
+        c.code.toLowerCase().includes(q) ||
+        c.currency.toLowerCase().includes(q)
+    );
+  }, [countryFilter]);
 
   const handleTrackLookup = async (codeOverride?: string) => {
     const target = (codeOverride ?? trackCode).trim().toUpperCase();
@@ -48,6 +67,10 @@ export const Overlays: React.FC = () => {
     const localMatch = recentOrders.find((o) => o.orderNumber.toUpperCase() === target);
     if (localMatch) {
       setTrackedOrder(localMatch);
+      return;
+    }
+    if (window.location.protocol === 'file:') {
+      setTrackError(true);
       return;
     }
     try {
@@ -79,17 +102,19 @@ export const Overlays: React.FC = () => {
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={{ duration: 0.45, ease: ATELIER_EASE }}
+              transition={{ duration: 0.42, ease: ATELIER_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="flex h-full w-full max-w-sm flex-col justify-between border-r border-[#282828] bg-[#0B0B0B] p-6 text-[#F2F2F2] overflow-y-auto"
+              className="flex h-full w-full max-w-sm flex-col justify-between overflow-y-auto border-r border-[#2C2C2C] bg-[#0B0B0B] p-6 text-[#F2F2F2]"
             >
               <div>
                 <div className="flex items-center justify-between border-b border-[#282828] pb-4">
-                  <span className="font-tech-mono text-xs tracking-[0.22em]">OBJECT // 00</span>
+                  <span className="font-editorial text-xs font-semibold tracking-[0.22em]">
+                    OBJECT // 00
+                  </span>
                   <button
                     type="button"
                     onClick={() => setOverlay(null)}
-                    className="border border-[#282828] p-2 text-[#9A9A9A] hover:border-[#F2F2F2] hover:text-white"
+                    className="border border-[#2C2C2C] p-2 text-[#9A9A9A] hover:border-[#F2F2F2] hover:text-white"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -97,7 +122,7 @@ export const Overlays: React.FC = () => {
 
                 {/* Shop Section */}
                 <div className="mt-6">
-                  <span className="font-tech-mono text-[9px] tracking-[0.22em] text-[#6B6B6B]">
+                  <span className="font-tech-mono text-[9px] tracking-[0.22em] text-[#757575]">
                     01 // STOREFRONT
                   </span>
                   <div className="mt-3 flex flex-col border-t border-[#222222]">
@@ -114,7 +139,7 @@ export const Overlays: React.FC = () => {
                         key={item.filter}
                         type="button"
                         onClick={() => navigate({ page: 'catalog', filter: item.filter })}
-                        className="flex items-center justify-between border-b border-[#1E1E1E] py-3 text-left font-editorial text-xs text-[#DFDFDF] transition-colors hover:text-white"
+                        className="flex items-center justify-between border-b border-[#1E1E1E] py-3 text-left font-editorial text-xs text-[#DFDFDF] transition-colors hover:pl-1.5 hover:text-white"
                       >
                         <span>{item.label}</span>
                         <span className="font-tech-mono text-[10px] text-[#5E5E5E]">→</span>
@@ -125,14 +150,14 @@ export const Overlays: React.FC = () => {
 
                 {/* Brand World Section */}
                 <div className="mt-7">
-                  <span className="font-tech-mono text-[9px] tracking-[0.22em] text-[#6B6B6B]">
+                  <span className="font-tech-mono text-[9px] tracking-[0.22em] text-[#757575]">
                     02 // ATELIER & WORLD
                   </span>
                   <div className="mt-3 flex flex-col border-t border-[#222222]">
                     <button
                       type="button"
                       onClick={() => navigate({ page: 'lookbook' })}
-                      className="flex items-center justify-between border-b border-[#1E1E1E] py-3 text-left font-editorial text-xs text-[#DFDFDF] hover:text-white"
+                      className="flex items-center justify-between border-b border-[#1E1E1E] py-3 text-left font-editorial text-xs text-[#DFDFDF] transition-all hover:pl-1.5 hover:text-white"
                     >
                       <span>{t('navLookbook')}</span>
                       <span className="font-tech-mono text-[10px] text-[#5E5E5E]">FW26</span>
@@ -140,7 +165,7 @@ export const Overlays: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate({ page: 'lab' })}
-                      className="flex items-center justify-between border-b border-[#1E1E1E] py-3 text-left font-editorial text-xs text-[#DFDFDF] hover:text-white"
+                      className="flex items-center justify-between border-b border-[#1E1E1E] py-3 text-left font-editorial text-xs text-[#DFDFDF] transition-all hover:pl-1.5 hover:text-white"
                     >
                       <span>{t('navLab')}</span>
                       <span className="font-tech-mono text-[10px] text-[#5E5E5E]">PROCESS</span>
@@ -148,7 +173,7 @@ export const Overlays: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setOverlay('track')}
-                      className="flex items-center justify-between border-b border-[#1E1E1E] py-3 text-left font-editorial text-xs text-[#DFDFDF] hover:text-white"
+                      className="flex items-center justify-between border-b border-[#1E1E1E] py-3 text-left font-editorial text-xs text-[#DFDFDF] transition-all hover:pl-1.5 hover:text-white"
                     >
                       <span>{t('navTrack')}</span>
                       <span className="font-tech-mono text-[10px] text-[#5E5E5E]">REGISTRY</span>
@@ -200,7 +225,7 @@ export const Overlays: React.FC = () => {
                       {country.name[lang]} ({country.currency})
                     </span>
                   </span>
-                  <span>CHANGE</span>
+                  <span className="text-[#8A8A8A]">CHANGE</span>
                 </button>
               </div>
             </motion.nav>
@@ -208,7 +233,7 @@ export const Overlays: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* 2. FULL-WIDTH TOP SEARCH OVERLAY (Balenciaga Brutalist Bar) */}
+      {/* 2. FULL-WIDTH TOP SEARCH OVERLAY (Balenciaga Brutalist Bar + Most Searched Chips) */}
       <AnimatePresence>
         {overlay === 'search' && (
           <motion.div
@@ -222,7 +247,7 @@ export const Overlays: React.FC = () => {
               initial={{ y: '-100%' }}
               animate={{ y: 0 }}
               exit={{ y: '-100%' }}
-              transition={{ duration: 0.4, ease: ATELIER_EASE }}
+              transition={{ duration: 0.38, ease: ATELIER_EASE }}
               onClick={(e) => e.stopPropagation()}
               className="w-full border-b border-[#343434] bg-[#0B0B0B] px-4 py-8 sm:px-8"
             >
@@ -237,13 +262,39 @@ export const Overlays: React.FC = () => {
                     placeholder={t('searchPlaceholder')}
                     className="flex-1 bg-transparent font-tech-mono text-sm tracking-[0.14em] text-[#F2F2F2] placeholder:text-[#5E5E5E] focus:outline-none uppercase"
                   />
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => setQuery('')}
+                      className="font-tech-mono text-[10px] tracking-[0.16em] text-[#8C8C8C] hover:text-white"
+                    >
+                      CLEAR
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setOverlay(null)}
-                    className="border border-[#282828] p-2 text-[#9A9A9A] hover:border-[#F2F2F2] hover:text-white"
+                    className="border border-[#2C2C2C] p-2 text-[#9A9A9A] hover:border-[#F2F2F2] hover:text-white"
                   >
                     <X className="h-4 w-4" />
                   </button>
+                </div>
+
+                {/* Popular Search Chips (Balenciaga "Most Searched" reference) */}
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <span className="font-tech-mono text-[9px] tracking-[0.2em] text-[#6E6E6E]">
+                    {lang === 'ru' ? 'ЧАСТЫЕ ЗАПРОСЫ:' : 'INDEX TAGS:'}
+                  </span>
+                  {POPULAR_QUERIES[lang].map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => setQuery(term)}
+                      className="border border-[#282828] bg-[#131313] px-2.5 py-1 font-tech-mono text-[10px] tracking-[0.14em] text-[#BDBDBD] transition-colors hover:border-[#F2F2F2] hover:text-white"
+                    >
+                      {term}
+                    </button>
+                  ))}
                 </div>
 
                 <div className="mt-6">
@@ -287,7 +338,7 @@ export const Overlays: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* 3. INTERNATIONAL COUNTRY / CURRENCY / CUSTOMS SELECTOR MODAL */}
+      {/* 3. INTERNATIONAL COUNTRY / CURRENCY / CUSTOMS SELECTOR MODAL WITH LIVE FILTER */}
       <AnimatePresence>
         {overlay === 'country' && (
           <motion.div
@@ -301,14 +352,14 @@ export const Overlays: React.FC = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
-              transition={{ duration: 0.35, ease: ATELIER_EASE }}
+              transition={{ duration: 0.32, ease: ATELIER_EASE }}
               onClick={(e) => e.stopPropagation()}
               className="flex max-h-[86vh] w-full max-w-3xl flex-col border border-[#343434] bg-[#0E0E0E]"
             >
               <div className="flex items-start justify-between border-b border-[#282828] p-6">
                 <div>
-                  <span className="font-tech-mono text-[10px] tracking-[0.22em] text-[#8A8A8A]">
-                    GLOBAL DISPATCH MATRIX
+                  <span className="font-tech-mono text-[10px] tracking-[0.22em] text-[#8E8E8E]">
+                    GLOBAL DISPATCH MATRIX // 12 DESTINATIONS
                   </span>
                   <h3 className="mt-1 font-editorial text-lg font-semibold text-[#F2F2F2]">
                     {t('countryModalTitle')}
@@ -318,14 +369,32 @@ export const Overlays: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setOverlay(null)}
-                  className="border border-[#282828] p-2 text-[#9A9A9A] hover:border-[#F2F2F2] hover:text-white"
+                  className="border border-[#2C2C2C] p-2 text-[#9A9A9A] hover:border-[#F2F2F2] hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
+              {/* Country quick filter */}
+              <div className="border-b border-[#242424] bg-[#121212] px-6 py-3">
+                <div className="flex items-center gap-2.5 border border-[#2C2C2C] bg-[#0B0B0B] px-3 py-2">
+                  <Search className="h-3.5 w-3.5 text-[#757575]" />
+                  <input
+                    type="text"
+                    value={countryFilter}
+                    onChange={(e) => setCountryFilter(e.target.value)}
+                    placeholder={
+                      lang === 'ru'
+                        ? 'ФИЛЬТР СТРАНЫ ИЛИ ВАЛЮТЫ (НАПР. EUR, США, ЯПОНИЯ)...'
+                        : 'FILTER COUNTRY OR CURRENCY (E.G. EUR, JAPAN, USD)...'
+                    }
+                    className="flex-1 bg-transparent font-tech-mono text-[11px] tracking-[0.12em] text-[#F2F2F2] placeholder:text-[#5E5E5E] focus:outline-none uppercase"
+                  />
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 gap-2.5 overflow-y-auto p-6 sm:grid-cols-2 lg:grid-cols-3">
-                {COUNTRIES.map((c) => {
+                {filteredCountries.map((c) => {
                   const active = c.code === country.code;
                   return (
                     <button
@@ -333,23 +402,27 @@ export const Overlays: React.FC = () => {
                       type="button"
                       onClick={() => {
                         setCountryCode(c.code);
+                        setCountryFilter('');
                         setOverlay(null);
                       }}
                       className={`flex flex-col justify-between border p-3.5 text-left transition-colors ${
                         active
                           ? 'border-[#F2F2F2] bg-[#181818]'
-                          : 'border-[#242424] bg-[#121212] hover:border-[#555555]'
+                          : 'border-[#242424] bg-[#121212] hover:border-[#5C5C5C]'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="font-editorial text-xs text-[#F2F2F2]">{c.name[lang]}</span>
-                        {active && <Check className="h-3.5 w-3.5 text-white" />}
+                        {active && <Check className="h-3.5 w-3.5 flex-shrink-0 text-white" />}
                       </div>
-                      <div className="mt-2.5 flex items-center justify-between font-tech-mono text-[10px] text-[#8E8E8E]">
+                      <p className="mt-1 font-tech-mono text-[9px] text-[#787878]">
+                        {c.shippingOptions[0].transitDays[lang]}
+                      </p>
+                      <div className="mt-2.5 flex items-center justify-between font-tech-mono text-[10px] text-[#9A9A9A]">
                         <span>
                           {c.currency} ({c.symbol.trim()})
                         </span>
-                        <span className="border border-[#2C2C2C] px-1.5 py-0.5 text-[9px] text-[#CCCCCC]">
+                        <span className="border border-[#303030] px-1.5 py-0.5 text-[9px] text-[#DFDFDF]">
                           {c.customsRegime === 'EU_INCLUDED' ? 'EU VAT' : c.customsRegime}
                         </span>
                       </div>
@@ -376,7 +449,7 @@ export const Overlays: React.FC = () => {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
-              transition={{ duration: 0.35, ease: ATELIER_EASE }}
+              transition={{ duration: 0.32, ease: ATELIER_EASE }}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-xl border border-[#343434] bg-[#0E0E0E] p-6 sm:p-8"
             >
@@ -390,7 +463,7 @@ export const Overlays: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setOverlay(null)}
-                  className="border border-[#282828] p-2 text-[#9A9A9A] hover:border-[#F2F2F2] hover:text-white"
+                  className="border border-[#2C2C2C] p-2 text-[#9A9A9A] hover:border-[#F2F2F2] hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -401,6 +474,9 @@ export const Overlays: React.FC = () => {
                   type="text"
                   value={trackCode}
                   onChange={(e) => setTrackCode(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleTrackLookup();
+                  }}
                   placeholder={t('trackPlaceholder')}
                   className="flex-1 border border-[#2C2C2C] bg-[#0B0B0B] px-3.5 py-3 font-tech-mono text-xs tracking-[0.12em] text-[#F2F2F2] placeholder:text-[#5C5C5C] focus:border-[#F2F2F2] focus:outline-none uppercase"
                 />
@@ -450,7 +526,7 @@ export const Overlays: React.FC = () => {
                       {trackedOrder.status}
                     </span>
                   </div>
-                  <p className="mt-3 text-[#A8A8A8]">
+                  <p className="mt-3 text-[#B8B8B8]">
                     {trackedOrder.shippingCarrier} · {trackedOrder.transitEstimate[lang]}
                   </p>
                   <p className="mt-1 text-[#8C8C8C]">
@@ -458,7 +534,7 @@ export const Overlays: React.FC = () => {
                     {getCountryByCode(trackedOrder.customer.countryCode).name[lang]}
                   </p>
                   <div className="mt-3 flex justify-between border-t border-[#242424] pt-2.5 text-white">
-                    <span>{trackedOrder.items.length} ITEMS</span>
+                    <span>{trackedOrder.items.length} OBJECTS</span>
                     <span>
                       {formatMoney(
                         trackedOrder.quote.totalEur,

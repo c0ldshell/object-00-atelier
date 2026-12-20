@@ -270,9 +270,27 @@ export const CheckoutPage: React.FC = () => {
                   {receipt.orderNumber}
                 </span>
               </div>
-              <div className="text-right font-tech-mono text-[10px] tracking-[0.16em] text-[#A8A8A8]">
-                <span className="block text-[#F2F2F2]">{receipt.shippingCarrier}</span>
-                <span className="mt-0.5 block">{receipt.transitEstimate[lang]}</span>
+              <div className="flex flex-wrap items-center gap-2 no-print">
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      navigator.clipboard?.writeText(receipt.orderNumber);
+                    } catch {
+                      // ignore clipboard restriction
+                    }
+                  }}
+                  className="border border-[#383838] bg-[#141414] px-3 py-1.5 font-tech-mono text-[10px] tracking-[0.14em] text-[#DFDFDF] hover:border-[#F2F2F2] hover:text-white"
+                >
+                  {lang === 'ru' ? 'КОПИРОВАТЬ НОМЕР' : 'COPY REF'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="border border-[#383838] bg-[#141414] px-3 py-1.5 font-tech-mono text-[10px] tracking-[0.14em] text-[#DFDFDF] hover:border-[#F2F2F2] hover:text-white"
+                >
+                  {lang === 'ru' ? 'ПЕЧАТЬ ИНВОЙСА' : 'PRINT INVOICE'}
+                </button>
               </div>
             </div>
           </div>
@@ -434,6 +452,30 @@ export const CheckoutPage: React.FC = () => {
             <Lock className="h-3.5 w-3.5 text-[#8A8A8A]" />
             <span>
               {activeCountry.name[lang]} · {activeCountry.currency} ({activeCountry.customsRegime})
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 3-Step Architectural Checkout Progress Bar */}
+      <div className="border-b border-[#222222] bg-[#0E0E0E]">
+        <div className="mx-auto grid max-w-atelier grid-cols-3 divide-x divide-[#222222] font-tech-mono text-[10px] tracking-[0.16em]">
+          <div className="flex items-center justify-between px-4 py-2.5 sm:px-6">
+            <span className={customer.email && customer.firstName ? 'text-[#F2F2F2]' : 'text-[#9A9A9A]'}>
+              {t('stepDestination')}
+            </span>
+            {customer.email && customer.firstName && <Check className="h-3 w-3 text-[#F2F2F2]" />}
+          </div>
+          <div className="flex items-center justify-between px-4 py-2.5 sm:px-6">
+            <span className={customer.city && customer.addressLine1 ? 'text-[#F2F2F2]' : 'text-[#787878]'}>
+              {t('stepShipping')}
+            </span>
+            {customer.city && customer.addressLine1 && <Check className="h-3 w-3 text-[#F2F2F2]" />}
+          </div>
+          <div className="flex items-center justify-between px-4 py-2.5 sm:px-6">
+            <span className="text-[#787878]">{t('stepCustomsPayment')}</span>
+            <span className="hidden sm:inline text-[9px] text-[#E04444]">
+              {activeCountry.customsRegime}
             </span>
           </div>
         </div>
