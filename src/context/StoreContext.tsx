@@ -180,13 +180,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const navigate = (next: RouteState) => {
     setOverlay(null);
+    setRoute(next);
     const nextHash = routeToHash(next);
-    if (window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
-    } else {
-      setRoute(next);
+    try {
+      if (window.location.hash !== nextHash) {
+        window.location.hash = nextHash;
+      }
+    } catch {
+      // Ignore hash restrictions in sandboxed environments
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   };
 
   const addToCart = (productId: string, size: string, openDrawer = true) => {

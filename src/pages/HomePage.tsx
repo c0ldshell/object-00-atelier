@@ -348,23 +348,20 @@ export const HomePage: React.FC = () => {
                 </div>
 
                 {/* Active Material Spec Detail */}
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeMat.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.35, ease: ATELIER_EASE }}
-                    className="mt-5 bg-[#0E0E0E] border border-[#242424] p-4"
-                  >
-                    <p className="font-tech-mono text-[10px] tracking-[0.18em] text-[#8A8A8A]">
-                      {activeMat.origin[lang]}
-                    </p>
-                    <p className="mt-2 font-sans text-xs leading-relaxed text-[#D0D0D0]">
-                      {activeMat.spec[lang]}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
+                <motion.div
+                  key={activeMat.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, ease: ATELIER_EASE }}
+                  className="mt-5 bg-[#0E0E0E] border border-[#242424] p-4"
+                >
+                  <p className="font-tech-mono text-[10px] tracking-[0.18em] text-[#8A8A8A]">
+                    {activeMat.origin[lang]}
+                  </p>
+                  <p className="mt-2 font-sans text-xs leading-relaxed text-[#D0D0D0]">
+                    {activeMat.spec[lang]}
+                  </p>
+                </motion.div>
               </div>
 
               <div className="mt-8">
@@ -381,18 +378,15 @@ export const HomePage: React.FC = () => {
 
             {/* Right Visual Frame switching cleanly with Material selection */}
             <div className="relative min-h-[420px] overflow-hidden border border-[#282828] bg-[#121212] lg:col-span-6">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={activeMat.image}
-                  src={activeMat.image}
-                  alt={activeMat.name[lang]}
-                  initial={{ opacity: 0.25, scale: 1.05 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0.2 }}
-                  transition={{ duration: 0.65, ease: ATELIER_EASE }}
-                  className="h-full w-full object-cover"
-                />
-              </AnimatePresence>
+              <motion.img
+                key={activeMat.image}
+                src={activeMat.image}
+                alt={activeMat.name[lang]}
+                initial={{ opacity: 0.35, scale: 1.04 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, ease: ATELIER_EASE }}
+                className="h-full w-full object-cover"
+              />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0B0B]/70 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between border border-[#2E2E2E] bg-[#0B0B0B]/85 px-4 py-2.5 backdrop-blur-sm">
                 <span className="font-tech-mono text-[10px] tracking-[0.2em] text-[#E5E5E5]">

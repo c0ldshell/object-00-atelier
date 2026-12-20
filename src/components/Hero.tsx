@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
@@ -6,16 +6,12 @@ import { ATELIER_EASE } from './MotionPrimitives';
 
 export const Hero: React.FC = () => {
   const { t, navigate } = useStore();
-  const containerRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end start'],
-  });
+  const { scrollY } = useScroll();
 
-  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '16%']);
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.14]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const textY = useTransform(scrollYProgress, [0, 0.7], ['0%', '14%']);
+  const imgY = useTransform(scrollY, [0, 800], ['0%', '14%']);
+  const imgScale = useTransform(scrollY, [0, 800], [1.03, 1.13]);
+  const textOpacity = useTransform(scrollY, [0, 560], [1, 0]);
+  const textY = useTransform(scrollY, [0, 560], ['0%', '12%']);
 
   const scrollToManifesto = () => {
     const el = document.getElementById('atelier-manifesto');
@@ -24,7 +20,6 @@ export const Hero: React.FC = () => {
 
   return (
     <section
-      ref={containerRef}
       className="relative flex min-h-[86vh] w-full flex-col justify-between overflow-hidden border-b border-[#282828] bg-[#0B0B0B]"
     >
       {/* Full-bleed Monochrome Macro Horsehide Leather Backdrop with Scroll Parallax */}

@@ -35,11 +35,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <motion.article
-      layout
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.65, delay: Math.min(index * 0.05, 0.25), ease: ATELIER_EASE }}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: Math.min(index * 0.04, 0.2), ease: ATELIER_EASE }}
       className="group relative flex flex-col bg-[#111111] border border-[#222222] transition-colors duration-300 hover:border-[#3A3A3A]"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {

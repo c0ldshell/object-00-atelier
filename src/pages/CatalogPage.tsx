@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import { SlidersHorizontal, Eye, EyeOff } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
 import { ProductCard } from '../components/ProductCard';
@@ -236,7 +235,7 @@ export const CatalogPage: React.FC<{ initialFilter?: string }> = ({ initialFilte
             </button>
           </div>
         ) : (
-          <motion.div layout className={`grid gap-5 ${gridClass}`}>
+          <div className={`grid gap-5 ${gridClass}`}>
             {filteredProducts.map((product, idx) => (
               <ProductCard
                 key={product.id}
@@ -245,7 +244,7 @@ export const CatalogPage: React.FC<{ initialFilter?: string }> = ({ initialFilte
                 index={idx}
               />
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
     </div>

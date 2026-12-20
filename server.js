@@ -208,6 +208,13 @@ app.post('/api/newsletter', (req, res) => {
   return res.status(201).json({ status: 'subscribed' });
 });
 
+// Serve standalone preview.html directly if present
+const previewFile = path.join(__dirname, 'preview.html');
+app.get('/preview.html', (_req, res) => {
+  if (fs.existsSync(previewFile)) return res.sendFile(previewFile);
+  return res.status(404).send('preview.html not built');
+});
+
 // Serve static production frontend
 const distDir = path.join(__dirname, 'dist');
 if (fs.existsSync(distDir)) {

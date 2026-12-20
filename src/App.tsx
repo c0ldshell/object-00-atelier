@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { Header } from './components/Header';
@@ -13,28 +13,68 @@ import { LabPage } from './pages/LabPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { ATELIER_EASE } from './components/MotionPrimitives';
 
+class PageErrorBoundary extends Component<
+  { children: ReactNode; resetKey: string },
+  { hasError: boolean }
+> {
+  constructor(props: { children: ReactNode; resetKey: string }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('Page render error:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-[60vh] flex-col items-center justify-center bg-[#0B0B0B] px-6 text-center text-[#F2F2F2]">
+          <p className="font-tech-mono text-xs tracking-[0.2em] text-[#9A9A9A]">
+            DISPLAY RESET REQUIRED
+          </p>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false })}
+            className="mt-5 border border-[#F2F2F2] px-6 py-3 font-editorial text-xs text-[#F2F2F2] hover:bg-[#F2F2F2] hover:text-[#0B0B0B]"
+          >
+            RELOAD VIEW
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const AppShell: React.FC = () => {
   const { route, toast } = useStore();
 
-  const routeKey =
-    route.page === 'product'
-      ? `product-${route.slug}`
-      : route.page === 'catalog'
-        ? `catalog-${route.filter || 'all'}`
-        : route.page;
+  // Keep key on top-level page (NOT catalog filter) so category tab switches update in-place without unmounting!
+  const pageKey =
+    route.page === 'product' ? `product-${route.slug}` : route.page;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0B0B0B] text-[#F2F2F2]">
       <Header />
 
       <main className="flex-1">
-        <AnimatePresence mode="wait">
+        <PageErrorBoundary resetKey={pageKey}>
           <motion.div
-            key={routeKey}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: ATELIER_EASE }}
+            key={pageKey}
+            initial={{ opacity: 0.01, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: ATELIER_EASE }}
           >
             {route.page === 'home' && <HomePage />}
             {route.page === 'catalog' && <CatalogPage initialFilter={route.filter} />}
@@ -43,7 +83,7 @@ const AppShell: React.FC = () => {
             {route.page === 'lab' && <LabPage />}
             {route.page === 'checkout' && <CheckoutPage />}
           </motion.div>
-        </AnimatePresence>
+        </PageErrorBoundary>
       </main>
 
       <Footer />
