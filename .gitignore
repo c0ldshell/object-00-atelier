@@ -1,0 +1,24 @@
+# Dependencies & build output
+node_modules/
+dist/
+.env
+.env.*
+/data/
+*.log
+tsconfig.tsbuildinfo
+.gitconfig
+
+# Ignore home-directory environment files
+.android/
+.bash_logout
+.bashrc
+.cache/
+.config/
+.gemini/
+.gradle/
+.local/
+.npm/
+.profile
+.ssh/
+.bun/
+upload/

@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-void: #000000;
+  --bg-obsidian: #0b0b0b;
+  --bg-graphite: #151515;
+  --bg-elevated: #1c1c1c;
+  --bg-footer: #040404;
+  --border-hairline: #282828;
+  --border-strong: #3d3d3d;
+  --text-primary: #f2f2f2;
+  --text-secondary: #9a9a9a;
+  --text-dim: #686868;
+  --accent-oxide: #c92a2a;
+  --radius-none: 0px;
+}
+
+@layer base {
+  * {
+    border-radius: 0px !important;
+    border-color: var(--border-hairline);
+  }
+
+  html {
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-obsidian);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* Custom stark scrollbar matching dark concrete */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b0b0b;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2e2e2e;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #555555;
+  }
+}
+
+/* Subtle 35mm analog film grain overlay */
+.film-grain {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+}
+
+/* Technical editorial heading typography (Saira Latin + Jura squared Cyrillic) */
+.font-editorial {
+  font-family: 'Saira', 'Jura', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+
+.font-tech-mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sharp brutalist underline draw on hover */
+.atelier-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.atelier-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.atelier-link:hover::after,
+.atelier-link[data-active='true']::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Hide scrollbars cleanly on horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Architectural hairline pulse for scroll trigger */
+@keyframes scrollDrop {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+
+.animate-scroll-drop {
+  animation: scrollDrop 2.4s cubic-bezier(0.19, 1, 0.22, 1) infinite;
+}

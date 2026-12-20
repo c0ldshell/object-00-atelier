@@ -1,0 +1,156 @@
+{
+  "generatedAt": "2026-12-19",
+  "references": {
+    "rickOwens": {
+      "url": "https://www.rickowens.eu/en-sg",
+      "archetype": "Brutalist editorial minimalism / pure silhouette gallery",
+      "colors": {
+        "bg": "#ffffff",
+        "surface": "#ebebeb",
+        "textPrimary": "#000000",
+        "textMuted": "#8a8a8a",
+        "accent": "#ff0000"
+      },
+      "typography": {
+        "ui": "Gotham Book, Gotham Medium, Assistant, sans-serif",
+        "casing": "uppercase",
+        "wordmark": "calligraphic script contrast"
+      },
+      "signaturePatterns": [
+        "Full-bleed monochrome video hero (Space to play/pause)",
+        "Zero-gap 50/50 split editorial rows",
+        "Borderless 3-column product grid with NO titles or prices",
+        "Floating bottom bar (#8a8a8a) for FILTERS | SORT",
+        "Bracketed bag counter: BAG [ 0 ]"
+      ]
+    },
+    "balenciaga": {
+      "url": "https://www.balenciaga.com/",
+      "archetype": "Corporate-industrial luxury web brutalism",
+      "colors": {
+        "bg": "#ffffff",
+        "cardTile": "#f5f5f5",
+        "textPrimary": "#000000",
+        "border": "#000000",
+        "footerBg": "#a8a8a8"
+      },
+      "typography": {
+        "wordmark": "bold condensed grotesque",
+        "ui": "geometric sans-serif uppercase",
+        "productTitle": "lowercase understated contrast"
+      },
+      "signaturePatterns": [
+        "0px border-radius everywhere",
+        "1px solid #000000 architectural hairlines",
+        "Full-width search overlay bar",
+        "Square #f5f5f5 product tiles with top-right wishlist icon",
+        "6-column #a8a8a8 grey footer divided by 1px vertical black hairlines"
+      ]
+    },
+    "borisBidjanSaberi": {
+      "url": "https://www.borisbidjansaberi.com/en/",
+      "archetype": "Dark atelier / experimental lab archive portal",
+      "colors": {
+        "bg": "#000000",
+        "headerOverlay": "rgba(122, 122, 122, 0.75)",
+        "dropdownBg": "#ffffff",
+        "border": "#3b3b3b",
+        "textOnDark": "#ffffff"
+      },
+      "typography": {
+        "wordmark": "tall tight-tracked condensed sans",
+        "ui": "Open Sans, Roboto, sans-serif (10px-12px uppercase)"
+      },
+      "signaturePatterns": [
+        "Zero-commerce-clutter atmospheric video entrance",
+        "Brand world IA: CREATOR, HEADQUARTER, LAB, BRANDS, MEDIA-PROJECTS",
+        "Dual-line identity: Mainline + numbered diffusion (11)"
+      ]
+    },
+    "isaacSellam": {
+      "url": "https://isaacsellam.com/",
+      "archetype": "Dark industrial-artisanal luxury e-commerce",
+      "colors": {
+        "headerBg": "#000000",
+        "pageBg": "#151515",
+        "footerBg": "#040404",
+        "border": "#282828",
+        "textPrimary": "#ffffff",
+        "textBody": "#e9e9e9",
+        "textMuted": "#a9a9a9"
+      },
+      "typography": {
+        "primary": "Saira, sans-serif",
+        "tracking": "0.13em",
+        "casing": "uppercase for headings, nav, buttons"
+      },
+      "signaturePatterns": [
+        "Macro monochrome material texture hero",
+        "Asymmetric split: 2x2 product grid + tall editorial lookbook",
+        "Collection toolbar with 2/3/4 column density toggle",
+        "Top-edge segmented white hover progress bar for photo scrubbing",
+        "Distressed metallic plaque emblem & numbered diffusion line (69)"
+      ]
+    }
+  },
+  "proposedThemes": {
+    "conceptA_darkArtisanalLab": {
+      "label": "Dark Artisanal Lab (Isaac Sellam + BBS)",
+      "bg": "#0b0b0b",
+      "surface": "#151515",
+      "surfaceElevated": "#1c1c1c",
+      "border": "#282828",
+      "textPrimary": "#f2f2f2",
+      "textSecondary": "#9a9a9a",
+      "accent": "#d9d9d9",
+      "dangerAccent": "#c92a2a",
+      "radius": "0px",
+      "fonts": {
+        "display": "Saira, Oswald, sans-serif",
+        "body": "Inter, sans-serif",
+        "mono": "IBM Plex Mono, monospace"
+      }
+    },
+    "conceptB_galleryBrutalism": {
+      "label": "Gallery Brutalism (Rick Owens + Balenciaga)",
+      "bg": "#ffffff",
+      "surface": "#f5f5f5",
+      "footerBg": "#a8a8a8",
+      "border": "#000000",
+      "textPrimary": "#000000",
+      "textSecondary": "#737373",
+      "accent": "#000000",
+      "dangerAccent": "#ff0000",
+      "radius": "0px",
+      "fonts": {
+        "display": "Oswald, Space Grotesk, sans-serif",
+        "body": "Inter, Helvetica Neue, sans-serif",
+        "mono": "IBM Plex Mono, monospace"
+      }
+    },
+    "conceptC_voidAndConcreteHybrid": {
+      "label": "Void & Concrete Hybrid (All 4 Combined — Recommended)",
+      "editorial": {
+        "bg": "#0a0a0a",
+        "surface": "#141414",
+        "border": "#262626",
+        "textPrimary": "#f5f5f5",
+        "textSecondary": "#8c8c8c"
+      },
+      "catalog": {
+        "bg": "#f4f4f2",
+        "cardTile": "#eaeae6",
+        "border": "#111111",
+        "textPrimary": "#0d0d0d",
+        "textSecondary": "#666666"
+      },
+      "footerBg": "#a8a8a8",
+      "radius": "0px",
+      "fonts": {
+        "display": "Syne, Oswald, sans-serif",
+        "body": "Inter, Golos Text, sans-serif",
+        "mono": "IBM Plex Mono, monospace"
+      }
+    }
+  }
+}
