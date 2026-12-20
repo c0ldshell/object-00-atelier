@@ -69,19 +69,35 @@ function routeToHash(route: RouteState): string {
   }
 }
 
+function safeGet(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSet(key: string, val: string): void {
+  try {
+    window.localStorage.setItem(key, val);
+  } catch {
+    // Ignore storage quota / sandbox restrictions
+  }
+}
+
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<Language>(() => {
-    const saved = localStorage.getItem('obj00_lang');
+    const saved = safeGet('obj00_lang');
     return saved === 'en' ? 'en' : 'ru';
   });
 
   const [countryCode, setCountryCodeState] = useState<string>(() => {
-    return localStorage.getItem('obj00_country') || 'RU';
+    return safeGet('obj00_country') || 'RU';
   });
 
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
-      const saved = localStorage.getItem('obj00_cart');
+      const saved = safeGet('obj00_cart');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -90,7 +106,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [wishlist, setWishlist] = useState<string[]>(() => {
     try {
-      const saved = localStorage.getItem('obj00_wishlist');
+      const saved = safeGet('obj00_wishlist');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -99,7 +115,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [recentOrders, setRecentOrders] = useState<OrderReceipt[]>(() => {
     try {
-      const saved = localStorage.getItem('obj00_orders');
+      const saved = safeGet('obj00_orders');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -120,24 +136,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('obj00_lang', lang);
+    safeSet('obj00_lang', lang);
     document.documentElement.lang = lang;
   }, [lang]);
 
   useEffect(() => {
-    localStorage.setItem('obj00_country', countryCode);
+    safeSet('obj00_country', countryCode);
   }, [countryCode]);
 
   useEffect(() => {
-    localStorage.setItem('obj00_cart', JSON.stringify(cart));
+    safeSet('obj00_cart', JSON.stringify(cart));
   }, [cart]);
 
   useEffect(() => {
-    localStorage.setItem('obj00_wishlist', JSON.stringify(wishlist));
+    safeSet('obj00_wishlist', JSON.stringify(wishlist));
   }, [wishlist]);
 
   useEffect(() => {
-    localStorage.setItem('obj00_orders', JSON.stringify(recentOrders));
+    safeSet('obj00_orders', JSON.stringify(recentOrders));
   }, [recentOrders]);
 
   // Lock body scroll when an overlay is open

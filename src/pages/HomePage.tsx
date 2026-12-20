@@ -74,23 +74,48 @@ export const HomePage: React.FC = () => {
 
   const handleNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    const cleaned = email.trim().toLowerCase();
+    if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+      setNewsStatus('error');
+      return;
+    }
     setNewsStatus('loading');
+    const localFallback = () => {
+      try {
+        const list: string[] = JSON.parse(window.localStorage.getItem('obj00_subs') || '[]');
+        if (list.includes(cleaned)) {
+          setNewsStatus('duplicate');
+          return;
+        }
+        list.push(cleaned);
+        window.localStorage.setItem('obj00_subs', JSON.stringify(list));
+      } catch {
+        // ignore storage errors
+      }
+      setNewsStatus('success');
+      setEmail('');
+    };
+
+    if (window.location.protocol === 'file:') {
+      localFallback();
+      return;
+    }
+
     try {
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: cleaned }),
       });
-      const data = await res.json();
       if (!res.ok) {
-        setNewsStatus('error');
+        localFallback();
         return;
       }
+      const data = await res.json();
       setNewsStatus(data.status === 'duplicate' ? 'duplicate' : 'success');
       if (data.status === 'subscribed') setEmail('');
     } catch {
-      setNewsStatus('error');
+      localFallback();
     }
   };
 

@@ -17,6 +17,10 @@ Bilingual (`RU / EN`) avant-garde clothing brand e-commerce storefront designed 
   - Adaptive country address fields, phone prefixes, regional payment options (`MIR / SBP`, `Visa/MC/Amex`, `Apple Pay`, `SEPA`, `SWIFT`)
   - Promo codes (`ARCHIVE10`, `LAB00`), persistent order registration (`/api/orders`), Commercial Invoice confirmation, and Order Tracking lookup (`/api/orders/:orderNumber`).
 
+## Instant Standalone Preview (No Setup Required)
+
+Download or open [`preview.html`](./preview.html) directly in any browser (Zen, Chrome, Safari, Firefox) — it is a completely self-contained single-file build with all styles, Framer Motion animations, RU/EN localization, embedded collection photography, cart, and 12-country DDP/DDU checkout working offline.
+
 ## Local Setup & Run
 
 ```bash

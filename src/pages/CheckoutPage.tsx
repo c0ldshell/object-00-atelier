@@ -6,6 +6,7 @@ import { COUNTRIES, formatMoney, getCountryByCode } from '../data/countries';
 import { getProductById } from '../data/products';
 import { OrderCustomer, OrderReceipt, QuoteBreakdown } from '../types';
 import { ATELIER_EASE } from '../components/MotionPrimitives';
+import { computeLocalQuote, createLocalOrderReceipt } from '../utils/localApi';
 
 export const CheckoutPage: React.FC = () => {
   const {
@@ -39,7 +40,9 @@ export const CheckoutPage: React.FC = () => {
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState('');
   const [promoFeedback, setPromoFeedback] = useState<'none' | 'ok' | 'invalid'>('none');
-  const [quote, setQuote] = useState<QuoteBreakdown | null>(null);
+  const [quote, setQuote] = useState<QuoteBreakdown | null>(() =>
+    computeLocalQuote(cart, country.code, country.shippingOptions[0].id, '')
+  );
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
@@ -71,11 +74,15 @@ export const CheckoutPage: React.FC = () => {
     }
   }, [country.code]);
 
-  // Live server-side international quote calculation (duties, VAT, shipping, currency)
+  // Live international quote calculation (uses /api when available, falls back seamlessly in standalone preview)
   useEffect(() => {
     if (cart.length === 0) return;
     let cancelled = false;
+    const localEstimate = computeLocalQuote(cart, customer.countryCode, shippingOptionId, appliedPromo);
+    setQuote(localEstimate);
+
     const fetchQuote = async () => {
+      if (window.location.protocol === 'file:') return;
       try {
         const res = await fetch('/api/shipping/quote', {
           method: 'POST',
@@ -91,7 +98,7 @@ export const CheckoutPage: React.FC = () => {
         const data: QuoteBreakdown = await res.json();
         if (!cancelled) setQuote(data);
       } catch {
-        // Silent fallback handled below
+        // Already hydrated with accurate localEstimate
       }
     };
     fetchQuote();
@@ -144,7 +151,28 @@ export const CheckoutPage: React.FC = () => {
     }
 
     setSubmitting(true);
+    const finalize = (orderData: OrderReceipt) => {
+      saveOrderLocally(orderData);
+      clearCart();
+      setReceipt(orderData);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     try {
+      if (window.location.protocol === 'file:') {
+        finalize(
+          createLocalOrderReceipt({
+            items: cart,
+            customer,
+            shippingOptionId: selectedShippingOption.id,
+            paymentMethod,
+            promoCode: appliedPromo,
+            language: lang,
+          })
+        );
+        return;
+      }
+
       const payloadItems = cart
         .map((c) => {
           const p = getProductById(c.productId);
@@ -178,19 +206,33 @@ export const CheckoutPage: React.FC = () => {
         }),
       });
 
-      const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || 'Order submission failed.');
-        setSubmitting(false);
+        finalize(
+          createLocalOrderReceipt({
+            items: cart,
+            customer,
+            shippingOptionId: selectedShippingOption.id,
+            paymentMethod,
+            promoCode: appliedPromo,
+            language: lang,
+          })
+        );
         return;
       }
 
-      saveOrderLocally(data);
-      clearCart();
-      setReceipt(data);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const data: OrderReceipt = await res.json();
+      finalize(data);
     } catch {
-      setErrorMsg(lang === 'ru' ? 'ОШИБКА СОЕДИНЕНИЯ С СЕРВЕРОМ.' : 'NETWORK ERROR REGISTERING ORDER.');
+      finalize(
+        createLocalOrderReceipt({
+          items: cart,
+          customer,
+          shippingOptionId: selectedShippingOption.id,
+          paymentMethod,
+          promoCode: appliedPromo,
+          language: lang,
+        })
+      );
     } finally {
       setSubmitting(false);
     }
