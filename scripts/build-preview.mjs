@@ -70,12 +70,12 @@ for (const [webPath, dataUri] of Object.entries(imgMap)) {
 // Safely escape closing script tags inside JS bundle
 const safeJs = jsContent.replace(/<\/script>/gi, '<\\/script>');
 
-// Assemble self-contained preview.html
+// Assemble self-contained preview.html (use replacer functions so $& in minified JS is never expanded)
 let previewHtml = indexHtml
-  .replace(/<link[^>]+href="\/assets\/[^"]+\.css"[^>]*>/g, `<style>\n${cssContent}\n</style>`)
+  .replace(/<link[^>]+href="\/assets\/[^"]+\.css"[^>]*>/g, () => `<style>\n${cssContent}\n</style>`)
   .replace(
     /<script[^>]+src="\/assets\/[^"]+\.js"[^>]*><\/script>/g,
-    `<script type="module">\n${safeJs}\n</script>`
+    () => `<script type="module">\n${safeJs}\n</script>`
   );
 
 const outPath = path.join(ROOT, 'preview.html');
